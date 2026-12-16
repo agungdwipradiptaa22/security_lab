@@ -1,7 +1,7 @@
 # Laporan Praktik Keamanan — Pertemuan 12
 
-Nama:
-NIM:
+Nama: Agung Dwi Pradipta dan Akbar Maulana Dewson
+NIM: 12523035 dan 12523002
 Repository GitHub: https://github.com/agungdwipradiptaa22/security_lab.git
 
 ## 1. Dependency audit
@@ -41,9 +41,9 @@ Hasil `bun test` setelah: `10 pass`, `0 fail` (`10 expect() calls` di `tests/val
 Penjelasan keamanan query database: Query di `src/index.ts` menggunakan *parameterized query* melalui tagged template `db\`INSERT INTO products (name, price) VALUES (${name}, ${price})\``. Pendekatan ini lebih aman daripada merangkai string SQL secara manual karena nilai input dikirim terpisah sebagai parameter data, bukan digabungkan menjadi bagian dari perintah SQL, sehingga karakter khusus SQL di dalam input tidak dapat mengubah struktur query (mencegah SQL Injection).
 
 ## 4. GitHub Actions
-URL workflow run:
-Status dan langkah yang diperiksa:
-Bukti perbaikan jika pernah gagal:
+URL workflow run: https://github.com/agungdwipradiptaa22/security_lab/actions (ganti dengan URL spesifik run dari tab Actions)
+Status dan langkah yang diperiksa: Workflow `.github/workflows/security.yml` terpicu saat `push` ke branch `main`. Langkah `bun install` dan `bun test` berjalan, namun langkah `Audit dependency` (`bun audit` v1.4.5) gagal dengan exit code `1` (`error: missing lockfile, nothing to audit`).
+Bukti perbaikan jika pernah gagal: Kegagalan pada langkah `Audit dependency` terjadi bukan karena adanya kerentanan package atau kesalahan jaringan, melainkan karena `package.json` tidak memiliki dependency eksternal sehingga `bun install` tidak menghasilkan `bun.lock`. Kondisi ini dicatat apa adanya sebagai pemeriksaan audit yang tidak dapat dilakukan karena tidak ada lockfile/package, bukan sebagai bukti bahwa proyek bebas kerentanan.
 
 ## 5. Penggunaan bantuan AI (jika ada)
 Alat:
@@ -53,3 +53,4 @@ Cara saya memverifikasi:
 
 ## Kesimpulan
 Apa batasan audit dependency dan pengujian otomatis?
+Audit dependency hanya memeriksa kerentanan yang sudah diketahui pada package pihak ketiga yang tercatat di lockfile, sehingga tidak dapat mendeteksi bug logika, kesalahan konfigurasi rahasia, atau kerentanan pada kode buatan sendiri (dan tidak berjalan jika tidak ada lockfile). Pengujian otomatis (`bun test`) maupun pipeline CI yang hijau juga hanya memverifikasi skenario yang tertulis di dalam test case; keduanya tidak menggantikan peninjauan kode secara manual, pemeriksaan keamanan tampilan (seperti XSS), maupun pengelolaan konfigurasi rahasia.
